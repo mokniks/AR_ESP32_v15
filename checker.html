@@ -1,0 +1,17 @@
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Circuit Checker</title><style>
+body{font-family:Arial;background:#07131d;color:white;padding:20px}.card{max-width:700px;margin:auto;background:#102532;padding:20px;border-radius:18px}h1{text-align:center;color:#39e6ff}
+.flow{text-align:center;font-size:20px;padding:18px;background:#0a1d29;border-radius:14px}.node{display:inline-block;padding:10px;margin:4px;background:#173b4c;border-radius:9px}.a{color:#39e6ff;font-weight:bold}
+button{padding:12px 18px;margin:5px;border:0;border-radius:9px;font-weight:bold}.p{background:#39e6ff}.g{background:#39e66b}.d{background:#44515a;color:white}
+#r{margin-top:18px;padding:18px;text-align:center;border-radius:12px;background:#17252d;font-size:20px;font-weight:bold}.pass{background:#124a2a!important}.fail{background:#54202a!important}
+</style><div class="card"><h1>🔧 ESP32 CIRCUIT CHECKER</h1>
+<h2>Aktiviti 1 — GPIO23 → LED</h2><div class="flow"><span class="node">GPIO23</span><span class="a">→</span><span class="node">220Ω</span><span class="a">→</span><span class="node">LED</span><span class="a">→</span><span class="node">GND</span></div>
+<p>1. Pasang litar. 2. Sambung ESP32 USB. 3. Connect. 4. Test.</p>
+<button class="p" id="c">🔌 CONNECT ESP32</button><button class="g" id="t" disabled>🧪 TEST CIRCUIT</button><button class="d" id="d">DEMO</button>
+<div id="r">BELUM DIUJI</div><small>Checker ini berasingan daripada AR utama. Chrome/Edge diperlukan untuk USB Serial.</small></div>
+<script>
+let port;const r=document.getElementById('r'),t=document.getElementById('t');function show(x,k){r.textContent=x;r.className=k?'pass':k===false?'fail':''}
+c.onclick=async()=>{if(!('serial'in navigator))return show('Browser tidak menyokong Web Serial',false);try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});t.disabled=false;show('🟢 ESP32 CONNECTED')}catch(e){show('🔴 Sambungan gagal',false)}};
+t.onclick=async()=>{try{let w=port.writable.getWriter();await w.write(new TextEncoder().encode('TEST\n'));w.releaseLock();let rd=port.readable.getReader(),de=new TextDecoder(),s='';let timer=setTimeout(()=>rd.cancel(),3000);while(1){let q=await rd.read();if(q.done)break;s+=de.decode(q.value);if(s.includes('PASS')||s.includes('FAIL'))break}clearTimeout(timer);rd.releaseLock();show(s.includes('PASS')?'🟢 CIRCUIT CORRECT':'🔴 CIRCUIT ERROR',s.includes('PASS'))}catch(e){show('🔴 Ujian gagal — semak firmware tester',false)}};
+d.onclick=()=>show('🟢 DEMO: CIRCUIT CORRECT — GPIO23 → 220Ω → LED → GND',true);
+</script></html>
